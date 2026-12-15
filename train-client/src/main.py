@@ -29,6 +29,16 @@ def run_rpi5_reaktor_client():
     client.start()
     sys.exit(app.exec_())
 
+def run_simulation_client():
+    from PyQt5.QtCore import QCoreApplication
+    from simulation_client import SimulationClient
+
+    # Create and start the client
+    app = QCoreApplication(sys.argv)
+    install_sigint_handler(app)
+    client = SimulationClient()
+    sys.exit(app.exec_())
+
 def run_rpi5_client():
     from PyQt5.QtCore import QCoreApplication
     from rpi5_client import RPi5Client
@@ -99,6 +109,8 @@ if __name__ == "__main__":
         run_reaktor_client()
     elif len(sys.argv) > 1 and sys.argv[1] == "rpi5_reaktor":
         run_rpi5_reaktor_client()
+    elif len(sys.argv) > 1 and sys.argv[1] == "simulation":
+            run_simulation_client()
     elif "rpi" in platform.uname().release.lower():
         run_rpi5_client()
     else:

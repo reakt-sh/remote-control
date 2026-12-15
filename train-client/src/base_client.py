@@ -107,13 +107,15 @@ class BaseClient(ABC, metaclass=QABCMeta):
         # self.hw_info_generator_timer.timeout.connect(self.generate_hw_info)
         # self.hw_info_generator_timer.start(1000)  # every 1 seconds
 
-        self.video_source_front = video_source_front
-        self.video_source_front.init_capture()
-        self.video_source_front.frame_ready.connect(self.on_new_frame)
+        if video_source_front is not None:
+            self.video_source_front = video_source_front
+            self.video_source_front.init_capture()
+            self.video_source_front.frame_ready.connect(self.on_new_frame)
 
-        self.video_source_rear = video_source_rear
-        self.video_source_rear.init_capture()
-        self.video_source_rear.frame_ready.connect(self.on_new_frame)
+        if video_source_rear is not None:
+            self.video_source_rear = video_source_rear
+            self.video_source_rear.init_capture()
+            self.video_source_rear.frame_ready.connect(self.on_new_frame)
 
         """
         # ROS2: Initialize node
