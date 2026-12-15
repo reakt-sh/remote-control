@@ -37,6 +37,21 @@ class SimulationClient(BaseClient):
 
     def on_vehicle_state(self, state):
         logger.info(f"SimulationClient received vehicle state: {state}")
+        if state.get("direction") == "FORWARD":
+            self.telemetry.set_direction(DIRECTION.FORWARD)
+        elif state.get("direction") == "REVERSE":
+            self.telemetry.set_direction(DIRECTION.BACKWARD)
+        elif state.get("direction") == "NEUTRAL":
+            self.telemetry.set_direction("NEUTRAL")
+        else:
+            logger.warning(f"SimulationClient received unknown direction: {state.get('direction')}")
+            self.telemetry.set_direction("UNKNOWN")
+
+        vehicle_speed = state.get("speed_mps")
+        # convert speed from m/s to km/h for telemetry, and absolute value
+        if vehicle_speed is not None:
+            self.telemetry.set_speed(abs(vehicle_speed * 3.6))
+
 
     def on_front_camera(self, frame):
         current_time = int(datetime.datetime.now().timestamp() * 1000)
@@ -51,6 +66,10 @@ class SimulationClient(BaseClient):
     def on_change_direction(self, direction):
         self.direction = direction
         logger.debug(f"SimulationClient received change direction command: {direction}")
+        if direction == DIRECTION.FORWARD:
+            self.tcms_client.send_command({"speed_mps": 0.1})  # Set speed to 1 m/s forward
+        elif direction == DIRECTION.BACKWARD:
+            self.tcms_client.send_command({"speed_mps": -0.1})  # Set speed to 1 m/s backward
 
     def on_power_off(self):
         logger.info("SimulationClient received power off command")
